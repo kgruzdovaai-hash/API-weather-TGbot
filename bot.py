@@ -454,6 +454,9 @@ def handle_inline_query(query):
 		temp = weather['main']['temp']
 		description = weather['weather'][0]['description'].capitalize()
 		city_name = weather['name']
+		# Получаем 5-дневный прогноз для формирования ссылки
+		forecast = get_5_day_forecast_by_city(city_name)
+		forecast_link = f"https://openweathermap.org/city/{weather.get('id', '')}" if weather.get('id') else ""
 		
 		# Создаем карточку с погодой
 		result = telebot.types.InlineQueryResultArticle(
@@ -464,10 +467,12 @@ def handle_inline_query(query):
 				message_text=f"🌤️ Погода в 📍 {city_name}:\n\n"
 				            f"🌡️ Температура: {temp}°C\n"
 				            f"☁️ Описание: {description}\n\n"
+				            f"🔗 [{city_name} - 5-дневный прогноз]({forecast_link})\n\n"
 				            f"Для получения более подробной информации воспользуйтесь командами бота."
 			)
 		)
 		results.append(result)
+
 	else:
 		# Если не удалось получить погоду, показываем сообщение об ошибке
 		result = telebot.types.InlineQueryResultArticle(
